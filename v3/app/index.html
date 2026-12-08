@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0c1112">
+  <meta name="description" content="Strategy Passport V3 — BNB Chain SPACE ID Agent ID gated 40 USDT real-ledger quantitative strategy replay & verifiable audit arena.">
+  <title>策略擂台 · Strategy Passport V3 | BNB Chain Agent ID</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#arena" data-i18n="skip">跳到历史回放</a>
+<header class="mast">
+  <div class="wrap mast-inner">
+    <a href="#arena" class="brand">
+      <span class="mark" aria-hidden="true">∿</span>
+      <span>Strategy Passport</span>
+      <small>V3.2 · BNB</small>
+    </a>
+    <nav aria-label="赛场导航">
+      <button id="lang-toggle" type="button" class="nav-pill" aria-label="Switch language">EN</button>
+      <a id="contract-src" href="StrategyPassportV3.sol" target="_blank" rel="noopener noreferrer" data-i18n="navContract">合约源码</a>
+      <a id="legacy" href="legacy-v2.html" data-i18n="navLegacy">旧版五组合</a>
+      <button id="entry" type="button" class="nav-cta" data-i18n="navEntry">Agent ID 报名</button>
+    </nav>
+  </div>
+</header>
+
+<main id="arena" class="wrap">
+  <section class="hero">
+    <div>
+      <div class="kicker"><span></span> <span data-i18n="kicker">BNB CHAIN · AGENT ID GATE · REAL LEDGER REPLAY</span></div>
+      <h1><span class="hero-title-main" data-i18n="heroTitle">策略擂台</span><span class="hero-slash" aria-hidden="true"> / </span><small data-i18n="heroSubTitle">历史回放与链上复算</small></h1>
+      <p data-i18n="heroDesc">面向 Binance Wallet × BNB Chain Agent ID 持有者的 40 U 封顶真实账本策略赛场——透明拆解每一笔动作、手续费、滑点与可独立复算的 SHA-256 证据。</p>
+    </div>
+    <svg class="track-art" viewBox="0 0 350 106" aria-hidden="true" fill="none">
+      <defs><pattern id="dots" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#53605e"/></pattern></defs>
+      <path fill="url(#dots)" d="M0 0h350v106H0z"/>
+      <g stroke-linejoin="bevel">
+        <path d="M2 76h53l26-25h32l19 10 58-52h42l14 10h77" stroke="#efc16b" stroke-width="3"/>
+        <path d="M2 84h58l25-25h26l22 12 61-54h37l13 10h84" stroke="#796842"/>
+        <path d="M30 100h70l25-24h33l27-27h38l17-16h96" stroke="#75c8be" stroke-width="2"/>
+        <path d="M75 104h30l23-21h33l28-27h38l17-16h94" stroke="#446864"/>
+      </g>
+      <circle cx="323" cy="19" r="4" fill="#efc16b"/>
+      <circle cx="336" cy="33" r="3" fill="#75c8be"/>
+    </svg>
+  </section>
+
+  <section class="panel chain-strip" aria-label="BNB Chain Agent ID 状态">
+    <div class="chain-item">
+      <small data-i18n="chainNetLabel">BNB Smart Chain (56)</small>
+      <div class="chain-val"><span class="live-dot offline" id="bsc-dot"></span><strong id="bsc-block">正在连接 BSC 主网…</strong></div>
+    </div>
+    <div class="chain-item">
+      <small data-i18n="chainRegLabel">官方 Agent ID 注册表 (ERC-721)</small>
+      <div class="chain-val"><a id="registry-link" href="https://bscscan.com/address/0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F" target="_blank" rel="noopener noreferrer">0x60B9...022F ↗</a></div>
+    </div>
+    <div class="chain-item">
+      <small data-i18n="chainContractLabel">参赛门禁合约 · StrategyPassportV3</small>
+      <div class="chain-val" id="contract-val"><a href="https://bscscan.com/address/0x196BEeE387d9B85C4Cd231546F6376c7A465883F#code" target="_blank" rel="noopener noreferrer">0x196B...883F ↗</a></div>
+    </div>
+    <div class="chain-item chain-item-action">
+      <small data-i18n="chainGateLabel">身份准入状态 · 40 U 上限</small>
+      <div class="chain-val">
+        <strong id="gate-badge">未核验 · 支持 BSC 直连与沙盒</strong>
+        <button id="quick-verify" type="button" class="mini-btn" data-i18n="btnVerify">核验 / 报名</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="console panel" aria-label="回放设置">
+    <label for="lane"><span data-i18n="labelLane">策略赛道</span><select id="lane" disabled><option>等待策略数据</option></select></label>
+    <label for="period"><span data-i18n="labelPeriod">历史期间</span><select id="period" disabled><option>—</option></select></label>
+    <div class="window"><small data-i18n="labelRange">回放区间 · UTC</small><strong id="range">—</strong></div>
+    <button class="primary" id="start" type="button" disabled>▶ 一键开局</button>
+  </section>
+
+  <div class="workspace">
+    <section class="panel monitor" aria-labelledby="chart-heading">
+      <div class="section-head">
+        <h2 id="chart-heading"><span class="symbol" aria-hidden="true">ƒ</span> <span data-i18n="chartHeading">净值走势</span></h2>
+        <span id="phase" class="status" role="status">等待数据</span>
+      </div>
+      <div class="chart-body">
+        <div class="account">
+          <div>
+            <small data-i18n="navLabel">策略当前净值（上限 40 U）</small>
+            <div class="large"><strong id="balance">40.00</strong><span class="unit">U</span></div>
+          </div>
+          <div class="pnl">
+            <small data-i18n="pnlLabel">相对本金盈亏</small>
+            <b id="change">0.00 U</b>
+          </div>
+        </div>
+        <div class="legend">
+          <span class="strategy" data-i18n="legendStrategy">策略</span>
+          <span class="hold" id="hold-legend" data-i18n="legendHold">持币</span>
+          <span class="cash" id="cash-legend">持现 · 40.00 U</span>
+        </div>
+        <div class="plot">
+          <canvas id="chart" role="img" aria-label="历史账户净值"></canvas>
+          <span id="empty" class="empty-pill">准备就绪 · 点击「一键开局」逐点回放真实账本</span>
+        </div>
+      </div>
+      <progress id="progress" value="0" max="1" aria-label="历史回放进度"></progress>
+      <div class="playback">
+        <div>
+          <strong id="instant">—</strong>
+          <small id="position">点击“一键开局”或“逐步播放”查看真实账本点</small>
+        </div>
+        <div class="actions">
+          <button id="step" type="button" disabled data-i18n="btnStep">逐步播放</button>
+          <button id="replay" type="button" disabled data-i18n="btnReplay">重新播放</button>
+          <button id="next-round" type="button" disabled data-i18n="btnNext">下一轮</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel inspector" aria-label="回放明细">
+      <div class="section-head">
+        <h2><span class="symbol" aria-hidden="true">Σ</span> <span data-i18n="inspectorHeading">策略观察台</span></h2>
+        <span id="lane-tag" class="label"></span>
+      </div>
+      <div class="tabs" role="tablist" aria-label="观察内容">
+        <button id="tab-events" type="button" role="tab" aria-selected="true" aria-controls="journal" data-i18n="tabEvents">事件流</button>
+        <button id="tab-cost" type="button" role="tab" aria-selected="false" aria-controls="cost" tabindex="-1" data-i18n="tabCost">盈亏拆解</button>
+        <button id="tab-compare" type="button" role="tab" aria-selected="false" aria-controls="compare" tabindex="-1" data-i18n="tabCompare">账户对照</button>
+        <button id="tab-test" type="button" role="tab" aria-selected="false" aria-controls="sensitivity" tabindex="-1" data-i18n="tabSens">敏感度</button>
+      </div>
+      <div id="journal" class="tab-body" role="tabpanel" aria-labelledby="tab-events" tabindex="0">
+        <h3 data-i18n="eventsTitle">最近的策略动作</h3>
+        <ol id="events"></ol>
+      </div>
+      <div id="cost" class="tab-body" role="tabpanel" aria-labelledby="tab-cost" tabindex="0" hidden>
+        <h3><span data-i18n="costTitle">截至当前的盈亏</span> <small class="unit">U</small></h3>
+        <dl id="ledger" class="ledger"></dl>
+      </div>
+      <div id="compare" class="tab-body" role="tabpanel" aria-labelledby="tab-compare" tabindex="0" hidden>
+        <h3 data-i18n="compareTitle">同一时点，同一本金</h3>
+        <table>
+          <caption class="sr">各账户的当前净值和手续费，单位见列头</caption>
+          <thead>
+            <tr>
+              <th data-i18n="thAccount">账户</th>
+              <th><span data-i18n="thNav">净值</span> / <span class="unit">U</span></th>
+              <th><span data-i18n="thFees">手续费</span> / <span class="unit">U</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th data-i18n="rowStrategy">策略</th><td id="strategy-nav">—</td><td id="strategy-fees">—</td></tr>
+            <tr><th data-i18n="rowHold">持币</th><td id="hold-nav">—</td><td id="hold-fees">—</td></tr>
+            <tr><th data-i18n="rowCash">持现</th><td id="cash-nav">—</td><td id="cash-fees">—</td></tr>
+          </tbody>
+        </table>
+        <p class="hint" id="compare-note"></p>
+      </div>
+      <div id="sensitivity" class="tab-body" role="tabpanel" aria-labelledby="tab-test" tabindex="0" hidden>
+        <h3><span data-i18n="sensTitle">期末情景对照</span> <small><span data-i18n="thNav">净值</span> / <span class="unit">U</span></small></h3>
+        <dl id="scenarios" class="ledger"></dl>
+        <p class="hint" id="settle-note"></p>
+      </div>
+      <div class="risk-strip">
+        <div><small id="trips-label">完整交易</small><strong id="trips">—</strong></div>
+        <div><small data-i18n="drawdownLabel">最大回撤</small><strong id="drawdown">—</strong></div>
+      </div>
+    </section>
+  </div>
+
+  <section class="panel evidence" aria-label="策略规则与凭证">
+    <details id="rules">
+      <summary data-i18n="rulesSummary">规则、数据源与风险边界</summary>
+      <div class="rule-body">
+        <p id="description"></p>
+        <dl class="rules">
+          <dt data-i18n="dtMethod">执行规则</dt><dd id="method">—</dd>
+          <dt data-i18n="dtSource">历史来源</dt><dd id="source">—</dd>
+          <dt data-i18n="dtContract">链上门禁</dt><dd id="contract-rule">StrategyPassportV3.sol（非托管零转账）：调用官方 SPACE ID Agent ID ERC-721（0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F）的 balanceOf(msg.sender) &gt; 0，强制校验 1–40 U 模拟本金上限；无持证地址触发 AgentIdRequired() 回滚。不含任何资金托管、代币授权或收益承诺。</dd>
+        </dl>
+      </div>
+    </details>
+    <div class="proof-actions">
+      <button id="audit" type="button" disabled data-i18n="btnAudit">复算本期 + SHA-256</button>
+      <button id="export" type="button" disabled data-i18n="btnExport">导出可验证证据 JSON</button>
+      <button id="attest-chain" type="button" class="btn-outline-amber" hidden data-i18n="btnAttest">上链锚定复算回执</button>
+      <output id="proof-status" role="status"></output>
+    </div>
+  </section>
+
+  <output id="entry-status" role="status"></output>
+
+  <dialog id="entry-dialog" aria-labelledby="entry-title">
+    <form id="entry-form" method="dialog">
+      <div class="dialog-head">
+        <h2 id="entry-title" data-i18n="dialogTitle">BNB Chain Agent ID 准入与报名</h2>
+        <span class="dialog-badge">ERC-721 · ≤40 U</span>
+      </div>
+      <p class="dialog-copy" data-i18n="dialogCopy">通过官方 SPACE ID Agent ID 注册表（0x60B9...022F）核验持证资格。严格零转账、不托管资金、不请求代币授权、不使用扫码配对登录。</p>
+
+      <div class="wallet-box">
+        <div class="wallet-row">
+          <button type="button" id="connect-wallet" class="btn-teal" data-i18n="btnConnectWallet">连接钱包核验 (Binance Wallet / MetaMask)</button>
+          <button type="button" id="probe-bsc" class="btn-subtle" data-i18n="btnProbeBsc">BSC 主网实时探针</button>
+        </div>
+        <div id="wallet-feedback" class="gate-feedback" aria-live="polite"></div>
+      </div>
+
+      <div class="sandbox-box">
+        <small data-i18n="sandboxTitle">评委一键合约门禁演练（无需钱包 / 离线可用）</small>
+        <div class="sandbox-btns">
+          <button type="button" id="sim-holder" class="btn-subtle" data-i18n="btnSimHolder">✓ 持证地址 (40 U)</button>
+          <button type="button" id="sim-guest" class="btn-subtle btn-danger-outline" data-i18n="btnSimGuest">✗ 无证地址 (AgentIdRequired)</button>
+          <button type="button" id="sim-overcap" class="btn-subtle btn-danger-outline" data-i18n="btnSimOvercap">✗ 超额 50 U (CapitalOutOfBounds)</button>
+        </div>
+        <div id="sandbox-feedback" class="gate-feedback" aria-live="polite"></div>
+      </div>
+
+      <div class="form-grid">
+        <label for="agent-id">
+          <span data-i18n="labelAgentId">Agent ID 标识 / 钱包地址</span>
+          <input id="agent-id" name="agentId" required autocomplete="off" placeholder="例如 alice.ai 或 0x...">
+        </label>
+        <label for="capital-cap">
+          <span data-i18n="labelCap">模拟本金 (1–40 U)</span>
+          <input id="capital-cap" name="capital" type="number" min="1" max="40" step="1" value="40" required>
+        </label>
+      </div>
+
+      <label for="entry-mode">
+        <span data-i18n="labelMode">执行模式</span>
+        <select id="entry-mode" name="mode">
+          <option value="bsc" data-i18n="modeBsc">BSC 主网实时持证核验 / 零转账合约调用</option>
+          <option value="demo" data-i18n="modeDemo">本机沙盒模拟调用（零 Gas 演示）</option>
+        </select>
+      </label>
+
+      <details class="advanced-contract">
+        <summary data-i18n="advSummary">高级：绑定已部署的 StrategyPassportV3 合约地址</summary>
+        <label for="custom-contract">
+          <span data-i18n="labelContractAddr">BSC 合约地址 (可选，也支持 URL ?contract=0x...)</span>
+          <input id="custom-contract" name="contractAddress" autocomplete="off" placeholder="0x... (部署 StrategyPassportV3.sol 后填入)">
+        </label>
+      </details>
+
+      <p class="dialog-note" data-i18n="dialogNote">主网正式交互需用户自己在官方钱包确认零转账交易并支付少量 BNB Gas；纸面模拟不产生真实下单或资金托管。</p>
+      <div class="dialog-actions">
+        <button value="cancel" type="button" id="entry-cancel" data-i18n="btnCancel">关闭</button>
+        <button class="primary" value="submit" type="submit" id="entry-submit" data-i18n="btnSubmitEntry">保存报名 / 触发核验</button>
+      </div>
+    </form>
+  </dialog>
+
+  <aside class="ticker" aria-label="独立实时行情">
+    <div>
+      <span class="live-dot" id="quote-dot"></span>
+      <b data-i18n="tickerTitle">币安实时现货</b>
+      <small data-i18n="tickerSub">独立公共报价 · 不混入历史账本</small>
+    </div>
+    <div class="market">
+      <a href="https://www.binance.com/zh-CN/trade/DOGE_USDT" target="_blank" rel="noopener noreferrer">DOGE / USDT</a>
+      <strong id="quote">—</strong>
+      <small id="quoted-at">正在获取</small>
+      <button id="refresh" type="button" aria-label="刷新币安报价" data-i18n="btnRefresh">刷新</button>
+    </div>
+  </aside>
+</main>
+<script src="data.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>

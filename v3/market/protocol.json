@@ -1,0 +1,36 @@
+{
+  "id": "spot-peg-v3.1",
+  "decision": "spot_peg_reversion",
+  "alternativesConsidered": ["spot_peg_reversion", "trading_book_volatility_harvest"],
+  "selectionReason": "The peg-reversion rule uses one fixed pair set, passive discounted entry and return-to-peg exit. The volatility-harvest alternative was not selected for this paper run.",
+  "frozenLocalDate": "2026-12-04",
+  "universe": [
+    "FDUSDUSDT",
+    "USDCUSDT"
+  ],
+  "initialUSDT": 40,
+  "equalSeparateSleeves": true,
+  "start": "2026-05-01",
+  "holdout": "2026-09-01",
+  "fresh": "2026-11-01",
+  "endExclusive": "2026-12-01",
+  "buy": 0.997,
+  "sell": 0.9995,
+  "maxHoldingMinutes": 4320,
+  "delayFullMinutes": 1,
+  "queueCrossTicks": 1,
+  "sideVolumeShare": 0.01,
+  "timeoutSlipBp": 2,
+  "feeBp": 10,
+  "stressFeeBp": 15,
+  "stressSlipBp": 5,
+  "stressCrossTicks": 2,
+  "stressSideVolumeShare": 0.001,
+  "researchAttempts": [
+    "One rule fixed before inspecting either pair's returns. No optimizer, no parameter search or date substitution.",
+    "Fixed target spread 25 price bp, approximately 5 bp left after standard round-trip fees at target. Risk exit after 72h.",
+    "Continuous book across all boundaries; also restart from 40 for each prespecified period. Report trailing and worst rolling 7/30 calendar days with endpoints.",
+    "Pass only if both independent validation periods beat cash and equal-weight hold after standard fees and every validation calendar month has >=20 closed round trips."
+  ],
+  "fillProtocol": "After a minute closes, skip the next full minute. A new bid must open strictly above its limit on activation, a new ask below. If market already recovered past the target on activation, submit a delayed market exit instead. Persistent passive order fills at its limit only on penetration and adequate opposing taker volume. All-or-none queue proxy. Timeout exit trades first feasible subsequent open with adverse slippage. Market exits do not use current bar volume for sizing. Equity is marked to minute closes; separately measure fee/slippage-adjusted liquidation estimate."
+}

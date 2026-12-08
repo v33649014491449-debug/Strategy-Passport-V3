@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "designDateUTC": "2026-12-04",
+  "primary": ["DOGEUSDT", "XRPUSDT"],
+  "replication": ["LTCUSDT", "BCHUSDT"],
+  "presets": [
+    {"id": "fast", "window": 12, "entry": 1.25, "exit": 0.25, "maxHours": 6},
+    {"id": "session", "window": 24, "entry": 1.5, "exit": 0.25, "maxHours": 12},
+    {"id": "two-day", "window": 48, "entry": 1.75, "exit": 0.25, "maxHours": 18}
+  ],
+  "capital": 40,
+  "legFraction": 0.35,
+  "futuresFee": 0.0005,
+  "slippage": 0.0002,
+  "maintenanceFraction": 0.025,
+  "benchmarkSpotFee": 0.001,
+  "train": ["2026-06-01", "2026-09-01"],
+  "validation": ["2026-09-01", "2026-11-01"],
+  "november": ["2026-11-01", "2026-12-01"],
+  "last7": ["2026-11-24", "2026-12-01"],
+  "full": ["2026-06-01", "2026-12-01"],
+  "minimumMonthlyClosedPairs": 20,
+  "selection": "Use one continuous June-August DOGE/XRP account per preset. Count complete pair exits by UTC exit month. Filter only to presets with at least 20 exits in each training month, then choose highest June-August net after all costs, then protocol order. A negative net remains a valid diagnostic selection. No holdout values enter selection. No further searches or alternate pairs.",
+  "signal": "At an hourly open, standardize the immediately preceding completed log(perp close A / perp close B) against the preceding window of observations excluding that signal bar, using population SD. Zero variance means no signal. Buy the relatively cheap leg and sell the rich leg. Exit on directional reversion through the exit threshold, maximum holding time, liquidation or period end. No same-open reversal. No new final-hour entries.",
+  "sizing": "Target equal 35% of available equity per leg on entry, floor each independently to valid market lots. Hold quantities fixed to exit. Both legs must pass minimum notional and quantity filters. Collateral is shared USDT at 1x initial gross requirement.",
+  "accounting": "Signed funding at reported settlement mark, positive rates paid by longs. Scheduled hourly-boundary settlements (including exchange millisecond jitter) apply before opening trades. Perp OHLC open/close reference for fills with adverse slippage; fee on slipped notional. NAV uses mark closes. Liquidate both legs at simultaneous adverse hourly mark bounds on cross-margin maintenance plus taker close-out costs, then halt. This is an OHLC stress approximation.",
+  "benchmark": "Equal-weight buy-and-hold spot basket from first opens, including quoted spot lot/minimum rules, cash dust, 10bp spot fees and 2bp slippage each side. Hold field is close-out value in USDT. Cash benchmark is 40 USDT.",
+  "evidence": "All intervals UTC half-open. Cold-start independent accounts for each month, both holdouts, overlapping last seven November days and uninterrupted six-month run. Warm only the signal with earlier data. The independent pair uses the frozen primary parameters for every interval."
+}
